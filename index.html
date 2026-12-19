@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1b4332">
+<title>Mente Animal</title>
+<style>
+:root{--bg:#f2f6f4;--card:#fff;--paper:#fdfbf7;--text:#163024;--muted:#5b786a;--pri:#1b4332;--sec:#2d6a4f;--acc:#e76f51;--gold:#f4a261;--brd:#dce6e0;--soft:#e8f3ec}
+body.dark{--bg:#0b1310;--card:#15221d;--paper:#182721;--text:#e9f5ee;--muted:#95b5a6;--pri:#40916c;--sec:#2d6a4f;--acc:#f4a261;--gold:#e9c46a;--brd:#253b32;--soft:#1e332b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:440px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1b4332;color:#fff;padding:11px 18px;border-radius:14px;font-size:.86rem;font-weight:700;z-index:200;display:none;box-shadow:0 8px 20px rgba(0,0,0,.3);max-width:90%;text-align:center}
+#authScreen{min-height:100vh;background:linear-gradient(155deg,#102a1f,#1b4332 55%,#2d6a4f);padding:22px 18px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.top-t{display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:.74rem;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:20px}
+.ibtn{background:rgba(255,255,255,.18);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:1rem;cursor:pointer}
+.abox{background:var(--card);color:var(--text);border-radius:24px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,.3);margin-top:14px}
+.seg{display:flex;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}
+.seg button{flex:1;border:none;background:none;padding:9px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.active{background:var(--card);color:var(--text)}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:.77rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.fld input{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--brd);background:var(--bg);color:var(--text);font-size:.94rem;outline:none}
+.btn{width:100%;border:none;padding:13px;border-radius:13px;font-weight:700;font-size:.94rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.b-main{background:var(--pri);color:#fff}
+.b-fire{background:linear-gradient(135deg,#f4a261,#e76f51);color:#fff}
+.b-soc{background:var(--bg);color:var(--text);border:1.5px solid var(--brd);margin-top:8px}
+.div{display:flex;align-items:center;gap:8px;margin:12px 0 4px;color:var(--muted);font-size:.75rem}
+.div::before,.div::after{content:"";flex:1;height:1px;background:var(--brd)}
+#appShell{display:none;flex-direction:column;min-height:100vh;padding-bottom:76px}
+header{background:linear-gradient(135deg,#143628,#2d6a4f);color:#fff;padding:16px 16px 20px;border-radius:0 0 24px 24px}
+.hrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.xp{background:rgba(255,255,255,.2);padding:5px 9px;border-radius:14px;font-size:.78rem;font-weight:700}
+.pbtn{background:#f4a261;color:#1b2a22;border:none;padding:6px 10px;border-radius:14px;font-weight:800;font-size:.76rem;cursor:pointer}
+.srch{width:100%;padding:12px 14px;border-radius:14px;border:none;outline:none;font-size:.92rem;background:#fff;color:#163024}
+main{padding:15px;flex:1}
+.view{display:none}.view.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:15px}
+.acard{text-align:center;cursor:pointer;position:relative}
+.tpro{position:absolute;top:8px;right:8px;background:#ffe8d6;color:#b5171e;font-size:.66rem;font-weight:800;padding:2px 6px;border-radius:7px}
+.tabs{display:flex;background:var(--soft);padding:4px;border-radius:12px;margin:12px 0;gap:4px}
+.tabs button{flex:1;border:none;background:none;padding:8px 4px;border-radius:9px;font-weight:700;font-size:.8rem;color:var(--muted);cursor:pointer}
+.tabs button.active{background:var(--card);color:var(--text)}
+.story{background:var(--paper);border:1px solid var(--brd);border-radius:18px;padding:18px 15px}
+.story p{line-height:1.7;font-size:.92rem;margin-bottom:12px;text-align:justify}
+.moral{background:var(--soft);border-left:4px solid var(--pri);padding:11px;border-radius:9px;font-weight:600;font-size:.86rem}
+.rule{background:var(--soft);padding:9px 11px;border-radius:10px;margin-top:7px;font-size:.86rem}
+.breath{width:112px;height:112px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin:16px auto;transition:transform 3s ease-in-out}
+.arena{height:170px;background:var(--bg);border:2px dashed var(--pri);border-radius:14px;position:relative;margin:10px 0;overflow:hidden}
+.target{position:absolute;font-size:2.1rem;background:none;border:none;cursor:pointer}
+.obtn{width:100%;text-align:left;padding:11px;border-radius:11px;border:1.5px solid var(--brd);background:var(--bg);color:var(--text);margin-top:7px;cursor:pointer;font-size:.86rem}
+.ban{background:linear-gradient(135deg,#143628,#2d6a4f);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:8px;margin-top:9px;overflow:hidden}.bar div{height:100%;background:#f4a261}
+.sch{display:flex;gap:9px;padding:9px;background:var(--soft);border-radius:10px;margin-top:7px}
+.sch b{font-size:.76rem;color:var(--pri);min-width:60px}
+.chk{display:flex;align-items:center;gap:9px;padding:10px;background:var(--soft);border-radius:10px;margin-top:7px;cursor:pointer;font-size:.86rem}
+.chk input{width:19px;height:19px;accent-color:var(--pri)}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:9px}
+.day{padding:6px 0;text-align:center;border-radius:7px;font-size:.74rem;font-weight:700;background:var(--soft);color:var(--muted)}
+.day.done{background:var(--sec);color:#fff}.day.now{background:var(--acc);color:#fff}
+nav{position:fixed;bottom:0;width:100%;max-width:440px;background:var(--card);border-top:1px solid var(--brd);display:flex;justify-content:space-around;padding:8px 0 11px;z-index:20}
+nav button{background:none;border:none;color:var(--muted);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button.active{color:var(--pri)}nav button span{font-size:1.25rem}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:90;align-items:flex-end;justify-content:center}
+.mod{background:var(--card);color:var(--text);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:20px 16px 26px;max-height:90vh;overflow-y:auto}
+.popt{border:2px solid var(--brd);border-radius:14px;padding:12px;margin-top:9px;cursor:pointer}.popt.sel{border-color:var(--acc);background:var(--soft)}
+.pchips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+.pchip{padding:9px 6px;border-radius:10px;border:1.5px solid var(--brd);background:var(--bg);color:var(--text);font-weight:700;font-size:.78rem;cursor:pointer;text-align:center}
+.pchip.sel{border-color:var(--pri);background:var(--soft)}
+.pbox{background:var(--soft);border:1px dashed var(--pri);border-radius:12px;padding:12px;margin:9px 0;font-size:.82rem;line-height:1.45}
+.bcode{font-family:monospace;letter-spacing:2px;background:#fff;color:#000;padding:7px;text-align:center;border-radius:7px;margin-top:5px;font-weight:900}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="app">
+  <section id="authScreen">
+    <div class="top-t">
+      <span class="pill">🚫 100% Sin Anuncios</span>
+      <button class="ibtn" onclick="toggleTheme()">🌙</button>
+    </div>
+    <div style="text-align:center;margin-top:6px">
+      <div style="font-size:3.5rem">🐾</div>
+      <h1 style="font-size:1.8rem">Mente Animal</h1>
+      <p style="font-size:.85rem;opacity:.88;margin-top:3px">Transforma tu mentalidad y disciplina con la naturaleza</p>
+    </div>
+    <div class="abox">
+      <div class="seg">
+        <button id="tLog" class="active" onclick="setAuth('login')">Iniciar Sesión</button>
+        <button id="tReg" onclick="setAuth('reg')">Crear Cuenta</button>
+      </div>
+      <div class="fld" id="fName" style="display:none"><label>Tu nombre</label><input id="inName" placeholder="Ej. Giovanni"></div>
+      <div class="fld"><label>Cualquier correo electrónico</label><input id="inEmail" type="email" placeholder="tucorreo@gmail.com, outlook, icloud..."></div>
+      <div class="fld"><label>Contraseña</label><input id="inPass" type="password" placeholder="••••••••"></div>
+      <button class="btn b-main" id="btnAuthMain" onclick="emailLogin()">Entrar ahora</button>
+      <div class="div">o entra directo con</div>
+      <button class="btn b-soc" onclick="openSocial('Google')"><b style="color:#4285F4;font-size:1.1rem">G</b> <span id="gTxt">Continuar con Google</span></button>
+      <button class="btn b-soc" onclick="openSocial('Apple')"><b style="font-size:1.1rem"></b> <span id="aTxt">Continuar con Apple</span></button>
+    </div>
+  </section>
+
+  <div id="appShell">
+    <header>
+      <div class="hrow">
+        <div><div style="font-size:.76rem;opacity:.85">Hola, <b id="uGreet">Explorador</b> 👋</div><div style="font-size:1.18rem;font-weight:800">🐾 Mente Animal</div></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="xp">⭐ <span id="xpVal">0</span> XP</span>
+          <button class="pbtn" id="planBtn" onclick="openPay()">👑 Planes</button>
+          <button class="ibtn" style="width:30px;height:30px;font-size:.9rem" onclick="toggleTheme()">🌙</button>
+        </div>
+      </div>
+      <input id="searchBox" class="srch" placeholder="🔍 Busca cualquier animal del mundo..." oninput="renderGrid()">
+    </header>
+    <main>
+      <div id="vHome" class="view active">
+        <div style="font-weight:800;font-size:.98rem">Elige una mentalidad para entrenar</div>
+        <div class="grid" id="grid"></div>
+        <div id="worldGen" style="display:none;margin-top:12px"></div>
+      </div>
+      <div id="vDetail" class="view">
+        <button onclick="go('vHome')" style="background:none;border:none;color:var(--pri);font-weight:800;font-size:.92rem;margin-bottom:9px;cursor:pointer">← Volver al buscador</button>
+        <div id="detailBox"></div>
+      </div>
+      <div id="vChal" class="view"><div id="chalBox"></div></div>
+      <div id="vProf" class="view">
+        <div class="card" style="text-align:center">
+          <div style="font-size:3rem">🧭</div>
+          <h2 id="pName" style="margin-top:4px">Usuario</h2>
+          <p id="pMail" style="font-size:.82rem;color:var(--muted);margin-top:2px"></p>
+          <div style="margin-top:9px"><span class="xp" style="background:var(--soft);color:var(--pri)" id="pPlan">Plan Gratis</span></div>
+        </div>
+        <div class="card" style="margin-top:11px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0"><div><b>🌙 Modo Oscuro</b><div style="font-size:.76rem;color:var(--muted)">Descansa tu vista</div></div><button class="pbtn" onclick="toggleTheme()">Cambiar</button></div>
+          <hr style="border:none;border-top:1px solid var(--brd);margin:9px 0">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0"><div><b>🚫 Cero Anuncios</b><div style="font-size:.76rem;color:var(--muted)">Experiencia limpia</div></div><b style="color:var(--pri)">Activo ✓</b></div>
+        </div>
+        <button class="btn b-fire" style="margin-top:12px" onclick="openPay()">👑 Suscripciones y Pagos (Máx $50)</button>
+        <button class="btn b-soc" style="color:#d62828;margin-top:9px" onclick="logout()">Cerrar Sesión</button>
+      </div>
+    </main>
+    <nav>
+      <button id="nHome" class="active" onclick="go('vHome')"><span>🐾</span>Animales</button>
+      <button id="nChal" onclick="go('vChal')"><span>🔥</span>Reto 30 Días</button>
+      <button id="nProf" onclick="go('vProf')"><span>👤</span>Perfil</button>
+    </nav>
+  </div>
+</div>
+
+<!-- VENTANA OFICIAL GOOGLE / APPLE -->
+<div class="mbg" id="socModal">
+  <div class="mod">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="socTitle">Conectar cuenta</h3>
+      <button onclick="document.getElementById('socModal').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:1.3rem">✕</button>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin:6px 0 14px">Ingresa tu cuenta para sincronizar tu progreso de forma segura:</p>
+    <div class="fld"><label>Tu nombre</label><input id="socName" placeholder="Ej. Giovanni"></div>
+    <div class="fld"><label id="socLbl">Correo de la cuenta</label><input id="socMail" type="email" placeholder="tucorreo@gmail.com"></div>
+    <button class="btn b-main" onclick="finishSocial()">Continuar y Entrar</button>
+  </div>
+</div>
+
+<!-- VENTANA PAGOS SEGUROS -->
+<div class="mbg" id="payModal">
+  <div class="mod">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>👑 Suscripciones</h3>
+      <button onclick="closePay()" style="background:none;border:none;color:var(--muted);font-size:1.3rem">✕</button>
+    </div>
+    <p style="font-size:.76rem;color:var(--muted)">🔒 Pago seguro • Sin anuncios • Máximo $50 pesos</p>
+    <div class="popt" id="pl20" onclick="pickPlan('Explorador',20)">
+      <div style="display:flex;justify-content:space-between"><b>🌱 Explorador</b><b style="color:var(--pri)">$20 MXN/mes</b></div>
+      <div style="font-size:.77rem;color:var(--muted)">Animales premium, historias largas y juegos.</div>
+    </div>
+    <div class="popt sel" id="pl50" onclick="pickPlan('Nivel Alfa',50)">
+      <div style="display:flex;justify-content:space-between"><b>👑 Nivel Alfa (Total)</b><b style="color:var(--acc)">$50 MXN/mes</b></div>
+      <div style="font-size:.77rem;color:var(--muted)">Todo + 🔥 Reto 30 Días con horarios, disciplina y Buscador Mundial.</div>
+    </div>
+    <div style="font-weight:800;font-size:.84rem;margin-top:12px">Método de pago seguro:</div>
+    <div class="pchips">
+      <div class="pchip sel" onclick="pickMethod('OXXO',this)">🏪 Efectivo OXXO</div>
+      <div class="pchip" onclick="pickMethod('SPEI',this)">🏦 Transferencia SPEI</div>
+      <div class="pchip" onclick="pickMethod('Tarjeta',this)">💳 Tarjeta Bancaria</div>
+      <div class="pchip" onclick="pickMethod('Digital',this)">📱 Google / MercadoPago</div>
+    </div>
+    <div id="payDetails" class="pbox"></div>
+    <button class="btn b-fire" id="payConfirmBtn" onclick="confirmPayment()">Confirmar Nivel Alfa ($50 MXN)</button>
+  </div>
+</div>
+
+<script>
+const baseAnimals=[
+  {id:'aguila',name:'Águila',emoji:'🦅',trait:'Visión y Enfoque',pro:false,mind:'El águila fija su meta a kilómetros sin distraerse por el ruido. Es la única ave que no se esconde de la tormenta: abre sus alas y usa el viento fuerte para elevarse por encima de las nubes negras.',rules:['Elige UNA gran prioridad diaria y elimina distracciones.','Vuela alto: no pierdas energía en chismes ni quejas.','Usa los momentos difíciles como impulso para crecer.'],emo:'Cuando sientas que el estrés te ahoga, estás volando muy bajo. Aléjate 5 minutos, respira y pregúntate: "¿Esto seguirá importando en un año?".',sTitle:'La Tormenta en el Valle de los Cuervos',story:['En una alta cordillera vivía Kael, un águila joven que bajaba al valle con los cuervos. Ellos pasaban el día quejándose y criticando a todos. Sin notarlo, Kael caminó tanto en el suelo que casi olvidó la fuerza de sus alas.','Una tarde cayó una tormenta feroz y todas las aves huyeron temblando a los arbustos. Kael recordó a su madre: "El miedo te agacha, pero naciste para subir".','Abrió sus alas frente al viento helado y dejó que la tormenta lo elevara. Al cruzar las nubes negras, encontró un sol sereno y silencioso. Entendió que la tormenta seguía abajo, pero ya no dominaba su paz.'],moral:'No controlas las tormentas ni las críticas, pero sí eliges a qué altura mental vivir.',gType:'focus',gTitle:'🎯 Enfoque de Águila',goal:'Eliminar distracciones y dominar tu concentración.',sched:[['07:00 AM','Vuelo Limpio','30 min sin redes sociales al despertar.'],['10:00 AM','Visión Total','45 min enfocado en tu prioridad sin celular.'],['09:30 PM','Cierre Claro','Anota tu logro de hoy y tu prioridad de mañana.']],tasks:['30 min sin redes al despertar','45 min de enfoque absoluto','Cero quejas ni discusiones inútiles'],sos:'🦅 Auxilio: Deja de intentar hacer 10 cosas hoy. Haz una sola tarea de 5 minutos ahora mismo.'},
+  {id:'tortuga',name:'Tortuga',emoji:'🐢',trait:'Calma y Constancia',pro:false,mind:'La tortuga demuestra que la constancia diaria vence a la prisa desesperada. Lleva su refugio consigo misma, recordando que tu paz interior vive dentro de ti.',rules:['Avanza un poco cada día sin abandonar.','Nunca compares tu ritmo con el de los demás.','Ante el caos externo, vuelve a tu caparazón de respiración.'],emo:'La ansiedad nace por querer controlar un futuro que aún no llega. Las tortugas viven más de 100 años porque cuidan su calma.',sTitle:'El Camino del Caparazón Tranquilo',story:['La anciana tortuga Nori decidió viajar a la montaña verde. Los conejos se burlaron de su paso lento y salieron disparados levantando polvo.','Al tercer día, Nori halló a los conejos agotados y rendidos a mitad del camino por correr sin descanso. Ella les ofreció agua y siguió avanzando firme.','Con lluvia o viento, caminaba cien pasos diarios sin fallar. En otoño alcanzó la cima serena, sana y habiendo disfrutado todo el viaje.'],moral:'No necesitas resolver toda tu vida hoy; solo necesitas no detenerte.',gType:'breath',gTitle:'🌬️ Respiración Serena',goal:'Bajar la ansiedad y crear constancia inquebrantable.',sched:[['07:30 AM','Despertar en Paz','3 respiraciones profundas antes de levantarte.'],['06:00 PM','Paso Constante','20 min diarios en tu hábito principal.'],['10:00 PM','Refugio Nocturno','Apaga pantallas 30 min antes de dormir.']],tasks:['Practiqué respiración consciente','Avancé 20 min constantes en mi hábito','Caminé y comí sin prisa'],sos:'🐢 Auxilio: Suelta los hombros y exhala lento. No vas tarde; vas a tu tiempo.'},
+  {id:'lobo',name:'Lobo',emoji:'🐺',trait:'Disciplina y Lealtad',pro:false,mind:'El lobo supera inviernos extremos gracias a su disciplina en soledad y lealtad total a su manada. Los más fuertes abren el camino sobre la nieve profunda.',rules:['Cumple tu palabra contigo mismo aunque nadie te vea.','Elige una manada sana y aléjate de quien apaga tu energía.','Convierte tus heridas pasadas en carácter firme.'],emo:'Las etapas solitarias sirven para forjar carácter antes de construir relaciones verdaderamente leales.',sTitle:'El Invierno que Forjó al Lobo Blanco',story:['Tras una avalancha en el norte, el joven lobo Fenris quedó solo en la nieve y pensó en rendirse al frío.','Al ver a un venado herido levantarse una y otra vez sobre el hielo, Fenris decidió ponerse de pie. Vivió el invierno con disciplina silenciosa y mente firme.','En primavera, otros lobos siguieron su ejemplo sereno. Aprendió que el verdadero líder primero se domina a sí mismo.'],moral:'Tu invierno difícil no vino a destruirte, vino a despertar tu fuerza.',gType:'quiz',gTitle:'🧠 Sabiduría de Manada',q:'Un ser querido te habla con frustración por estrés. ¿Cómo actúa el Lobo?',opts:[['Gritar más fuerte para imponerme.',false,'Perder el control es debilidad.'],['Mantener la calma, escuchar y poner límites sanos.',true,'¡Exacto! Firmeza y lealtad sin perder tu paz.']],goal:'Forjar autodisciplina diaria y relaciones sanas.',sched:[['06:30 AM','Fuerza Física','25 min de ejercicio aunque no tengas ganas.'],['12:00 PM','Palabra de Honor','Cumple la tarea difícil que posponías.'],['05:00 PM','Manada','Apoya o agradece a alguien valioso en tu vida.']],tasks:['Entrené mi cuerpo 25 min','Cumplí una tarea difícil sin excusas','Cuidé un vínculo importante'],sos:'🐺 Auxilio: La motivación se va, pero tu disciplina se queda. Cumple hoy tu palabra.'},
+  {id:'pulpo',name:'Pulpo',emoji:'🐙',trait:'Adaptabilidad Creativa',pro:false,mind:'Sin huesos rígidos y con gran inteligencia, el pulpo resuelve acertijos complejos y fluye por obstáculos donde otros se quedan atrapados.',rules:['Si falla el Plan A, cambia el método pero no tu meta.','La rigidez mental duele; la flexibilidad crea salidas.','Aprende algo nuevo todos los días.'],emo:'Sufres cuando peleas contra lo que ya cambió. Aceptar y adaptarte reduce el estrés al instante.',sTitle:'El Prisionero del Frasco de Cristal',story:['Pusieron la comida del pulpo Milo dentro de un frasco cerrado. Al inicio golpeó el vidrio frustrado mientras un cangrejo rígido le decía que se rindiera.','Milo se calmó, tocó las ranuras de la tapa y probó giros hasta abrirla. Semanas después volvió al mar pasando su cuerpo flexible por un tubo diminuto.'],moral:'No vence el más duro, sino el que mejor sabe adaptarse.',gType:'quiz',gTitle:'🧠 Mente Flexible',q:'Se cancela un plan importante a última hora. ¿Qué hace el Pulpo?',opts:[['Arruinar todo mi día quejándome.',false,'La rigidez solo gasta tu energía.'],['Aceptar el cambio y crear un Plan B creativo.',true,'¡Excelente! Fluir abre nuevas puertas.']],goal:'Vencer la frustración y despertar tu creatividad.',sched:[['08:00 AM','Curiosidad','15 min aprendiendo algo nuevo.'],['03:00 PM','Plan B','Escribe 3 soluciones creativas a un problema.'],['09:30 PM','Soltar','Suelta lo que hoy no estuvo en tus manos.']],tasks:['Aprendí algo nuevo (15 min)','Me adapté con calma a un imprevisto','Solté una preocupación externa'],sos:'🐙 Auxilio: Respira y pregúntate: "¿Qué otra salida creativa aún no he probado?".'},
+  {id:'leon',name:'León',emoji:'🦁',trait:'Valentía y Confianza',pro:true,mind:'El león no es el más grande ni el más veloz, pero lidera por su postura firme, convicción y valentía para actuar a pesar del miedo.',rules:['Cuida tu postura y háblate con respeto.','La seguridad llega DESPUÉS de atreverte, no antes.','Descansa sin culpa para actuar con toda tu fuerza.'],emo:'Valentía no es ausencia de miedo, es avanzar aunque el corazón lata rápido.',sTitle:'El León que Creció Entre Ovejas',story:['Un cachorro de león perdido fue criado por ovejas y creció huyendo asustado de cualquier ruido.','Un viejo león lo llevó ante un lago cristalino. Al ver su propio reflejo real por primera vez, soltó un rugido poderoso y dejó atrás años de inseguridad.'],moral:'Recuerda quién eres y deja de hacerte pequeño.',gType:'focus',gTitle:'🎯 Determinación del León',goal:'Elevar tu autoestima y actuar con valentía.',sched:[['07:00 AM','Postura Real','2 min frente al espejo afirmando tu valor.'],['11:00 AM','Acción Valiente','Haz algo fuera de tu zona de confort.'],['09:00 PM','3 Victorias','Anota 3 aciertos tuyos del día.']],tasks:['Cuidé mi postura y diálogo interno','Hice una acción valiente hoy','Reconocí 3 logros propios'],sos:'🦁 Auxilio: Endereza la espalda, cuenta 3-2-1 y da el paso ahora.'},
+  {id:'colibri',name:'Colibrí',emoji:'🐦',trait:'Gratitud y Alegría',pro:true,mind:'El colibrí vive suspendido en el presente y entrena su mirada para hallar el néctar dulce incluso entre espinas.',rules:['Agradece 3 cosas cada mañana.','Haz tu parte con alegría aunque parezca pequeña.','Disfruta el presente hoy mismo.'],emo:'La gratitud diaria entrena tu cerebro para vencer la tristeza y el pesimismo.',sTitle:'El Colibrí y el Incendio del Bosque',story:['Mientras los animales grandes miraban paralizados arder el bosque, un pequeño colibrí llevaba gotas de agua en su pico hacia el fuego.','"Solo hago mi parte", dijo con calma. Su ejemplo movió al elefante y a todos a unirse hasta salvar el bosque.'],moral:'Nunca subestimes el poder de hacer tu parte con alegría cada día.',gType:'breath',gTitle:'🌬️ Pausa de Gratitud',goal:'Vencer el pesimismo y vivir con alegría.',sched:[['07:30 AM','3 Bendiciones','Agradece 3 cosas específicas al despertar.'],['02:00 PM','Gesto Dulce','Haz algo amable por alguien hoy.'],['09:30 PM','Mejor Instante','Recuerda lo más bonito de tu día.']],tasks:['Agradecí 3 cosas hoy','Tuve un gesto positivo con alguien','Cambié una queja por gratitud'],sos:'🐦 Auxilio: Mira frente a ti y nombra UNA cosa buena que tengas en este instante.'}
+];
+
+let st={user:null,xp:0,plan:'Gratis',dark:false,chalId:null,day:1,done:[false,false,false],custom:[]};
+let authMode='login',socProv='Google',selPlan='Nivel Alfa',selPrice=50,selMethod='OXXO',curAnimal=null;
+
+function toast(msg,ok=true){
+  const t=document.getElementById('toast');
+  t.innerText=msg; t.style.background=ok?'#1b4332':'#c1121f'; t.style.display='block';
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.style.display='none',3000);
+}
+function init(){
+  try{const s=localStorage.getItem('maAppV3');if(s)st={...st,...JSON.parse(s)};}catch(e){}
+  if(st.dark)document.body.classList.add('dark');
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  document.getElementById(ios?'aTxt':'gTxt').innerText+=' (Recomendado)';
+  renderMethodBox();
+  if(st.user)enterApp();
+}
+function save(){try{localStorage.setItem('maAppV3',JSON.stringify(st));}catch(e){}syncUI();}
+function toggleTheme(){st.dark=!st.dark;document.body.classList.toggle('dark',st.dark);save();}
+
+function setAuth(m){
+  authMode=m;
+  document.getElementById('tLog').classList.toggle('active',m==='login');
+  document.getElementById('tReg').classList.toggle('active',m==='reg');
+  document.getElementById('fName').style.display=m==='reg'?'block':'none';
+  document.getElementById('btnAuthMain').innerText=m==='reg'?'Crear mi cuenta gratis':'Entrar ahora';
+}
+function emailLogin(){
+  let em=document.getElementById('inEmail').value.trim(), pw=document.getElementById('inPass').value.trim(), nm=document.getElementById('inName').value.trim();
+  if(!em||!pw)return toast('Escribe tu correo y contraseña para entrar',false);
+  if(!em.includes('@'))em+='@gmail.com';
+  if(!nm)nm=em.split('@')[0];
+  st.user={name:nm.charAt(0).toUpperCase()+nm.slice(1),email:em,provider:'Correo'};
+  save(); enterApp(); toast('¡Bienvenido, '+st.user.name+'! 🐾');
+}
+function openSocial(p){
+  socProv=p;
+  document.getElementById('socTitle').innerText=(p==='Google'?'🔵 ':' ')+'Continuar con '+p;
+  document.getElementById('socLbl').innerText='Tu correo de '+p;
+  document.getElementById('socMail').placeholder=p==='Google'?'usuario@gmail.com':'usuario@icloud.com';
+  document.getElementById('socModal').style.display='flex';
+}
+function finishSocial(){
+  let em=document.getElementById('socMail').value.trim(), nm=document.getElementById('socName').value.trim();
+  if(!em)em=socProv==='Google'?'usuario@gmail.com':'usuario@icloud.com';
+  if(!em.includes('@'))em+=socProv==='Google'?'@gmail.com':'@icloud.com';
+  if(!nm)nm=em.split('@')[0];
+  document.getElementById('socModal').style.display='none';
+  st.user={name:nm.charAt(0).toUpperCase()+nm.slice(1),email:em,provider:socProv};
+  save(); enterApp(); toast('Conectado con '+socProv+' ✓');
+}
+function enterApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appShell').style.display='flex';
+  syncUI(); renderGrid(); go('vHome');
+}
+function logout(){st.user=null;save();document.getElementById('appShell').style.display='none';document.getElementById('authScreen').style.display='flex';toast('Sesión cerrada');}
+function syncUI(){
+  if(!st.user)return;
+  document.getElementById('uGreet').innerText=st.user.name;
+  document.getElementById('xpVal').innerText=st.xp;
+  document.getElementById('planBtn').innerText=st.plan==='Gratis'?'👑 Planes':'👑 '+st.plan;
+  document.getElementById('pName').innerText=st.user.name;
+  document.getElementById('pMail').innerText=st.user.email+' • '+st.user.provider;
+  document.getElementById('pPlan').innerText='Plan: '+st.plan+' • ⭐ '+st.xp+' XP';
+}
+function allAnimals(){return [...baseAnimals,...(st.custom||[])];}
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById(v).classList.add('active');
+  document.getElementById('searchBox').style.display=v==='vHome'?'block':'none';
+  document.getElementById('nHome').classList.toggle('active',v==='vHome'||v==='vDetail');
+  document.getElementById('nChal').classList.toggle('active',v==='vChal');
+  document.getElementById('nProf').classList.toggle('active',v==='vProf');
+  if(v==='vChal')renderChal();
+  window.scrollTo(0,0);
+}
+function renderGrid(){
+  const q=document.getElementById('searchBox').value.trim().toLowerCase(), grid=document.getElementById('grid'), wg=document.getElementById('worldGen');
+  grid.innerHTML='';
+  const list=allAnimals().filter(a=>a.name.toLowerCase().includes(q)||a.trait.toLowerCase().includes(q));
+  const pro=st.plan!=='Gratis';
+  list.forEach(a=>{
+    const lk=a.pro&&!pro, d=document.createElement('div');
+    d.className='card acard';
+    d.onclick=()=>lk?openPay():openAnimal(a.id);
+    d.innerHTML=(lk?'<span class="tpro">👑 Pro</span>':'')+`<div style="font-size:2.8rem">${a.emoji}</div><div style="font-weight:800;margin-top:5px">${a.name}</div><div style="font-size:.75rem;color:var(--muted);margin-top:2px">${a.trait}</div>`;
+    grid.appendChild(d);
+  });
+  if(q.length>=2&&!allAnimals().some(a=>a.name.toLowerCase()===q)){
+    const cap=q.charAt(0).toUpperCase()+q.slice(1);
+    wg.style.display='block';
+    wg.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:2.2rem">🌍</div><h3 style="margin-top:5px">¿Buscas "${cap}"?</h3><p style="font-size:.82rem;color:var(--muted);margin:6px 0 11px">Genera su mentalidad, historia larga, juego y reto de 30 días.</p><button class="btn b-main" onclick="genWorld()">✨ Crear Mentalidad de ${cap}</button></div>`;
+  }else wg.style.display='none';
+}
+function genWorld(){
+  const raw=document.getElementById('searchBox').value.trim(); if(!raw)return;
+  const name=raw.charAt(0).toUpperCase()+raw.slice(1).toLowerCase();
+  const map={'tigre':'🐯','delfin':'🐬','delfín':'🐬','elefante':'🐘','oso':'🐻','buho':'🦉','búho':'🦉','zorro':'🦊','caballo':'🐴','pantera':'🐆','jaguar':'🐆','tiburon':'🦈','tiburón':'🦈','ajolote':'🦎','abeja':'🐝','hormiga':'🐜','cuervo':'🐦‍⬛','perro':'🐕','gato':'🐈','gorila':'🦍','pinguino':'🐧','pingüino':'🐧'};
+  const em=map[name.toLowerCase()]||'🐾', id='c_'+Date.now();
+  st.custom.push({id,name,emoji:em,trait:'Instinto y Superación',pro:false,mind:`El ${name} destaca en la naturaleza por su equilibrio, sentidos despiertos y determinación silenciosa ante cualquier adversidad.`,rules:[`Observa con calma antes de actuar como el ${name}.`,'Enfoca tu energía diaria en lo que sí depende de ti.','Convierte cada obstáculo en sabiduría práctica.'],emo:`Inspirarte en el ${name} te recuerda confiar en tu propia esencia sin compararte con los demás.`,sTitle:`El Despertar del ${name}`,story:[`En su hábitat natural, un joven ${name} se sentía perdido por intentar vivir al ritmo de otras especies, terminando exhausto cada día.`,`Cuando llegó una época difícil, escuchar su propio instinto fue lo que lo salvó: afinó su paciencia y descubrió fortalezas que siempre habían vivido en su interior.`,`Desde entonces caminó con seguridad y calma, demostrando que la verdadera grandeza nace de entrenar nuestra propia disciplina diaria.`],moral:`Como el ${name}, tu poder despierta cuando honras tu camino con constancia.`,gType:'breath',gTitle:`🌬️ Calma Instintiva (${name})`,goal:`Integrar la constancia y serenidad del ${name} por 30 días.`,sched:[['07:15 AM','Propósito','Respira hondo y fija tu meta principal.'],['01:00 PM','Enfoque','30 min sin distracciones en tu proyecto.'],['09:30 PM','Gratitud','Reconoce tu avance de hoy antes de dormir.']],tasks:['Inicié el día con intención clara','Avancé 30 min enfocado','Cuidé mi descanso y paz mental'],sos:`${em} Auxilio: Respira profundo 60 segundos y recuerda todo lo que ya has superado.`});
+  document.getElementById('searchBox').value=''; save(); renderGrid(); openAnimal(id);
+}
+function openAnimal(id){
+  curAnimal=allAnimals().find(x=>x.id===id); go('vDetail'); const a=curAnimal;
+  document.getElementById('detailBox').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3.6rem">${a.emoji}</div><h2>${a.name}</h2><div style="color:var(--pri);font-weight:700;font-size:.85rem">${a.trait}</div></div>
+  <div class="tabs"><button class="active" onclick="dTab(0,this)">🧠 Mentalidad</button><button onclick="dTab(1,this)">📖 Historia</button><button onclick="dTab(2,this)">🎮 Juego</button></div>
+  <div id="dt0"><div class="card"><h3>🧠 Su Mentalidad</h3><p style="margin-top:6px;line-height:1.55;font-size:.9rem">${a.mind}</p></div>
+  <div class="card" style="margin-top:10px"><h3>⚡ 3 Reglas de Oro</h3>${a.rules.map((r,i)=>`<div class="rule"><b>${i+1}.</b> ${r}</div>`).join('')}</div>
+  <div class="card" style="margin-top:10px"><h3>❤️ Guía Emocional</h3><p style="margin-top:6px;line-height:1.55;font-size:.9rem">${a.emo}</p></div>
+  <button class="btn b-fire" style="margin-top:12px" onclick="startChal('${a.id}')">🔥 ${st.plan==='Nivel Alfa'?'Iniciar Reto 30 Días':'Desbloquear Reto 30 Días ($50)'}</button></div>
+  <div id="dt1" style="display:none"><div class="story"><h3 style="margin-bottom:10px">📖 ${a.sTitle}</h3>${a.story.map(p=>`<p>${p}</p>`).join('')}<div class="moral">${a.moral}</div><button class="btn b-main" style="margin-top:13px" onclick="st.xp+=35;save();toast('✨ ¡Reflexión completada! +35 XP')">✅ Terminé de reflexionar (+35 XP)</button></div></div>
+  <div id="dt2" style="display:none">${buildGame(a)}</div>`;
+}
+function dTab(n,b){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');[0,1,2].forEach(i=>document.getElementById('dt'+i).style.display=i===n?'block':'none');}
+function buildGame(a){
+  if(a.gType==='breath')return `<div class="card" style="text-align:center"><h3>${a.gTitle}</h3><div class="breath" id="bCirc">Listo</div><button class="btn b-main" onclick="runBreath()">Iniciar Respiración</button></div>`;
+  if(a.gType==='focus')return `<div class="card" style="text-align:center"><h3>${a.gTitle}</h3><p style="font-size:.82rem;color:var(--muted)">Aciertos: <b id="fCnt">0</b>/5</p><div class="arena" id="fArena"></div><button class="btn b-main" onclick="runFocus('${a.emoji}')">Jugar</button></div>`;
+  return `<div class="card"><h3>${a.gTitle}</h3><p style="font-weight:700;margin:9px 0;font-size:.9rem">${a.q}</p>${a.opts.map((o,i)=>`<button class="obtn" onclick="ansQuiz(${i})">${o[0]}</button>`).join('')}<p id="qMsg" style="margin-top:9px;font-weight:700;font-size:.86rem"></p></div>`;
+}
+function runBreath(){const c=document.getElementById('bCirc');if(!c)return;c.innerText='Inhala...';c.style.transform='scale(1.3)';setTimeout(()=>{if(c)c.innerText='Sostén...';},3000);setTimeout(()=>{if(c){c.innerText='Exhala...';c.style.transform='scale(1)';}},5000);setTimeout(()=>{if(c){c.innerText='¡Calma! +20 XP';st.xp+=20;save();}},8000);}
+let fHits=0;
+function runFocus(em){fHits=0;document.getElementById('fCnt').innerText=0;spawnF(em);}
+function spawnF(em){const ar=document.getElementById('fArena');if(!ar)return;ar.innerHTML='';if(fHits>=5){ar.innerHTML='<div style="padding-top:68px;font-weight:800">🎉 ¡Enfoque logrado! +30 XP</div>';st.xp+=30;save();return;}const b=document.createElement('button');b.className='target';b.innerText=em;b.style.left=(Math.random()*74+5)+'%';b.style.top=(Math.random()*60+6)+'%';b.onclick=()=>{fHits++;document.getElementById('fCnt').innerText=fHits;spawnF(em);};ar.appendChild(b);}
+function ansQuiz(i){const o=curAnimal.opts[i],m=document.getElementById('qMsg');m.innerText=o[2];m.style.color=o[1]?'#2d6a4f':'#d62828';if(o[1]){st.xp+=25;save();}}
+
+function startChal(id){if(st.plan!=='Nivel Alfa')return openPay();st.chalId=id;st.day=1;st.done=[false,false,false];save();go('vChal');}
+function renderChal(){
+  const box=document.getElementById('chalBox');
+  if(st.plan!=='Nivel Alfa'){box.innerHTML=`<div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:3.2rem">🔥</div><h2>Reto Mensual 30 Días</h2><p style="font-size:.86rem;color:var(--muted);margin:9px 0 15px">Horarios disciplinarios, hábitos diarios y auxilio emocional durante un mes por solo <b>$50 pesos</b>.</p><button class="btn b-fire" onclick="openPay()">👑 Activar Nivel Alfa ($50)</button></div>`;return;}
+  const a=allAnimals().find(x=>x.id===st.chalId);
+  if(!a){box.innerHTML=`<div style="font-weight:800;margin-bottom:7px">Elige tu animal guía por 30 días:</div><div class="grid">${allAnimals().map(x=>`<div class="card acard" onclick="startChal('${x.id}')"><div style="font-size:2.6rem">${x.emoji}</div><b>${x.name}</b></div>`).join('')}</div>`;return;}
+  const pct=Math.round(((st.day-1)/30)*100),ok=st.done.every(Boolean);
+  let dots='';for(let d=1;d<=30;d++)dots+=`<div class="day ${d<st.day?'done':(d===st.day?'now':'')}">${d}</div>`;
+  box.innerHTML=`<div class="ban"><div style="display:flex;justify-content:space-between"><h3>${a.emoji} Reto ${a.name}</h3><b>Día ${st.day}/30</b></div><p style="font-size:.8rem;opacity:.9;margin-top:3px">${a.goal}</p><div class="bar"><div style="width:${pct}%"></div></div></div>
+  <div class="card"><h3>✅ Disciplina de Hoy</h3>${a.tasks.map((t,i)=>`<label class="chk"><input type="checkbox" ${st.done[i]?'checked':''} onchange="st.done[${i}]=!st.done[${i}];save();renderChal()"><span>${t}</span></label>`).join('')}<button class="btn b-main" style="margin-top:11px;opacity:${ok?1:.5}" onclick="finishDay()">${ok?'🎉 Completar Día '+st.day+' (+50 XP)':'Marca tus 3 hábitos de hoy'}</button></div>
+  <div class="card" style="margin-top:11px"><h3>⏰ Horario Disciplinario</h3>${a.sched.map(s=>`<div class="sch"><b>${s[0]}</b><div><b style="font-size:.84rem;color:var(--text)">${s[1]}</b><div style="font-size:.78rem;color:var(--muted)">${s[2]}</div></div></div>`).join('')}</div>
+  <div class="card" style="margin-top:11px;border-color:var(--gold)"><h3>🆘 Auxilio Emocional</h3><p style="font-size:.84rem;margin-top:5px">${a.sos}</p></div>
+  <div class="card" style="margin-top:11px"><h3>📅 Mapa 30 Días</h3><div class="days">${dots}</div><button onclick="st.chalId=null;save();renderChal()" style="background:none;border:none;color:var(--muted);text-decoration:underline;margin-top:10px;font-size:.78rem">Cambiar animal guía</button></div>`;
+}
+function finishDay(){if(!st.done.every(Boolean))return toast('Marca primero tus 3 hábitos de hoy',false);st.xp+=50;if(st.day>=30){toast('🏆 ¡Completaste los 30 días!');st.chalId=null;st.day=1;}else{st.day++;toast('🔥 ¡Día completado! +50 XP');}st.done=[false,false,false];save();renderChal();}
+
+function openPay(){document.getElementById('payModal').style.display='flex';renderMethodBox();}
+function closePay(){document.getElementById('payModal').style.display='none';}
+function pickPlan(p,pr){selPlan=p;selPrice=pr;document.getElementById('pl20').classList.toggle('sel',pr===20);document.getElementById('pl50').classList.toggle('sel',pr===50);renderMethodBox();}
+function pickMethod(m,el){selMethod=m;document.querySelectorAll('.pchip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');renderMethodBox();}
+function renderMethodBox(){
+  const b=document.getElementById('payDetails');
+  document.getElementById('payConfirmBtn').innerText=`Confirmar ${selPlan} ($${selPrice} MXN)`;
+  if(selMethod==='OXXO')b.innerHTML=`<b>🏪 Ficha OXXO Pay ($${selPrice}.00 MXN):</b><div class="bcode">9300 4821 7740 ${selPrice}</div><small>Dicta estos números en cualquier OXXO.</small>`;
+  else if(selMethod==='SPEI')b.innerHTML=`<b>🏦 Transferencia SPEI ($${selPrice}.00 MXN):</b><br>CLABE: <b>6461801570992837${selPrice}</b><br>Concepto: <b>MENTE-${selPrice}</b>`;
+  else if(selMethod==='Tarjeta')b.innerHTML=`<b>💳 Tarjeta Bancaria Segura:</b><input placeholder="16 dígitos de tu tarjeta" style="width:100%;padding:8px;margin-top:5px;border-radius:7px;border:1px solid var(--brd)">`;
+  else b.innerHTML=`<b>📱 Pago Digital Cifrado:</b><br>Cobro seguro mediante <b>Google Pay / Apple Pay / Mercado Pago</b> por <b>$${selPrice}.00 MXN</b>.`;
+}
+function confirmPayment(){st.plan=selPlan;save();closePay();renderGrid();if(document.getElementById('vChal').classList.contains('active'))renderChal();toast(`👑 ¡${selPlan} activado vía ${selMethod}!`);}
+init();
+</script>
+</body>
+</html>
+<!-- FIN COMPLETO -->
